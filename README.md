@@ -16,15 +16,16 @@ done
 
 Enter literal values without surrounding quotes. Fill in the Telegram settings
 in `alertmanager/.env` before starting Alertmanager. If you change the
-PostgreSQL credentials, update `auth/.env`, `user/.env`, and
+PostgreSQL credentials, update `auth/.env`, `user/.env`, `order/.env`, and
 `postgres-exporter/.env` to match. Service environment files belong in their
 own directories. The stack can run without a root `.env`.
 
 Compose controls published ports and bind mounts in `docker-compose.yml`.
 Use `COMPOSE_AUTH_HOST_PORT`, `COMPOSE_USER_HOST_PORT`,
 `COMPOSE_GATEWAY_HOST_PORT`, `COMPOSE_NOTIFICATION_HOST_PORT`,
-`COMPOSE_FRONTEND_HOST_PORT`, or `COMPOSE_REDIS_HOST_PORT` in the shell or an
-optional root `.env` to customize published ports. If you previously set
+`COMPOSE_ORDER_HOST_PORT`, `COMPOSE_FRONTEND_HOST_PORT`, or
+`COMPOSE_REDIS_HOST_PORT` in the shell or an optional root `.env` to customize
+published ports. If you previously set
 `AUTH_PORT`, `USER_PORT`,
 `GATEWAY_PORT`, or `REDIS_PORT` to customize a host port, move that setting to
 the corresponding `COMPOSE_*_HOST_PORT` variable.
@@ -106,6 +107,37 @@ The provided settings disable the Kafka outbox relay and use plaintext gRPC
 on a trusted development network. Auth 1.0.3 requires a client upgrade for
 production mTLS.
 
+## Order
+
+Compose runs `logtaha/vigo-order-service:1.0.0` and reads `order/.env`. Use
+the credentials from `postgres/.env` and the JWT issuer and audience from
+`auth/.env`. HTTP is published at `127.0.0.1:8086`. Order gRPC at `order:50052`
+and Actuator at `order:8087` are reachable on `app-network`.
+
+Place `order.crt`, `order.key`, and `user-client-ca.crt` in `order/.keys`, or
+set `ORDER_KEYS_DIR` to the directory holding them. The files must be readable
+by the Order container user. Use `order` as the DNS SAN on the server
+certificate. The User client certificate must carry the URI SAN
+`spiffe://vigo.local/service/user`. When configuring User to call Order, set
+`ORDER_GRPC_HOST=order` in `user/.env` and provide its client certificate, key,
+and the CA that signed the Order server certificate.
+
+PostgreSQL creates `vigo_order_service` on a fresh volume. To ensure the
+database exists on an existing volume, run:
+
+```sh
+docker compose up -d --wait postgres
+docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres' <<'SQL'
+SELECT 'CREATE DATABASE vigo_order_service'
+WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'vigo_order_service') \gexec
+SQL
+```
+
+```sh
+docker compose up -d --wait order
+docker compose exec order curl -fsS http://127.0.0.1:8087/actuator/health/readiness
+```
+
 ## Gateway
 
 Compose runs `logtaha/vigo-gateway-service:1.0.0` as `linux/amd64` and reads
@@ -182,8 +214,8 @@ curl --fail http://127.0.0.1:5173/
 
 `prometheus/prometheus.yml` configures scraping and points to Alertmanager.
 It scrapes `/actuator/prometheus` for the application jobs `auth` at
-`auth:8084`, `user` at `user:8082`, `gateway` at `gateway:8080`, and
-`notification` at `notification:8085`.
+`auth:8084`, `user` at `user:8082`, `order` at `order:8087`, `gateway` at
+`gateway:8080`, and `notification` at `notification:8085`.
 Auth serves metrics on the same listener as its API and requires HTTP Basic
 authentication for the metrics endpoint.
 

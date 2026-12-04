@@ -120,7 +120,7 @@ services:
       - app-network
 
   user:
-    image: logtaha/vigo-user-service:3.0.0
+    image: logtaha/vigo-user-service:4.0.0
     platform: linux/amd64
     restart: unless-stopped
     ports:
@@ -136,8 +136,43 @@ services:
     networks:
       - app-network
 
+  order:
+    image: logtaha/vigo-order-service:1.1.0
+    platform: linux/amd64
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${COMPOSE_ORDER_HOST_PORT:-8086}:8086"
+    labels:
+      logging: true
+    env_file:
+      - path: ./order/.env
+        format: raw
+    volumes:
+      - type: bind
+        source: ${ORDER_KEYS_DIR:-./order/.keys}
+        target: /app/.keys
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      auth:
+        condition: service_started
+    networks:
+      - app-network
+
   storage:
-    image: logtaha/vigo-storage-service:2.0.0
+    image: logtaha/vigo-storage-service:2.1.0
     platform: linux/amd64
     restart: unless-stopped
     user: "10001:10001"
@@ -160,7 +195,7 @@ services:
       - app-network
 
   gateway:
-    image: logtaha/vigo-gateway-service:2.0.0
+    image: logtaha/vigo-gateway-service:2.1.0
     platform: linux/amd64
     restart: unless-stopped
     ports:

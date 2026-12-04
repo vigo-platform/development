@@ -36,6 +36,11 @@ scrape_configs:
     static_configs:
       - targets: ['user:8082']
 
+  - job_name: 'order'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['order:8087']
+
   - job_name: 'gateway'
     metrics_path: '/actuator/prometheus'
     static_configs:
