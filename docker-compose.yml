@@ -120,7 +120,7 @@ services:
       - app-network
 
   user:
-    image: logtaha/vigo-user-service:1.2.1
+    image: logtaha/vigo-user-service:3.0.0
     platform: linux/amd64
     restart: unless-stopped
     ports:
@@ -133,6 +133,29 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    networks:
+      - app-network
+
+  storage:
+    image: logtaha/vigo-storage-service:2.0.0
+    platform: linux/amd64
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m,mode=1777
+    labels:
+      logging: true
+    env_file:
+      - path: ./storage/.env
+        format: raw
+    volumes:
+      - storage_data:/var/lib/vigo/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
     networks:
       - app-network
 
@@ -391,6 +414,7 @@ volumes:
   redis_data:
   kafka_data:
   postgres_data:
+  storage_data:
   prometheus_data:
   grafana_data:
   alertmanager_data:
