@@ -215,7 +215,8 @@ curl --fail http://127.0.0.1:5173/
 `prometheus/prometheus.yml` configures scraping and points to Alertmanager.
 It scrapes `/actuator/prometheus` for the application jobs `auth` at
 `auth:8084`, `user` at `user:8082`, `order` at `order:8087`, `gateway` at
-`gateway:8080`, and `notification` at `notification:8085`.
+`gateway:8080`, `notification` at `notification:8085`, and `storage` at
+`storage:9082`.
 Auth serves metrics on the same listener as its API and requires HTTP Basic
 authentication for the metrics endpoint.
 
