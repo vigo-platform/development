@@ -229,7 +229,7 @@ services:
       - app-network
 
   frontend:
-    image: logtaha/vigo-front-end:6.0.1
+    image: logtaha/vigo-front-end:6.0.2
     platform: linux/amd64
     restart: unless-stopped
     ports:
