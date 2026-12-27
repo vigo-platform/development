@@ -107,6 +107,11 @@ The provided settings disable the Kafka outbox relay and use plaintext gRPC
 on a trusted development network. Auth 1.0.3 requires a client upgrade for
 production mTLS.
 
+The dynamic program builder (workout, nutrition and supplement) is enabled by
+`DYNAMIC_PROGRAM_ENABLED=true` in `user/.env`. Leave it unset or `false` to keep
+the dynamic program and program catalogue endpoints disabled. The feature needs
+a User image built from a branch that contains it.
+
 ## Order
 
 Compose runs `logtaha/vigo-order-service:1.0.0` and reads `order/.env`. Use
@@ -156,6 +161,10 @@ The files route requires a separately running Storage service. By default,
 Gateway expects it at `storage:8083` on `app-network`. Set `STORAGE_HOST` and
 `STORAGE_PORT` in `gateway/.env` if Storage uses a different address reachable
 from the Gateway container.
+
+Gateway also routes the program catalogue prefix to User. It defaults to
+`/api/v1/program-catalog`; override it with `USER_PROGRAM_CATALOG_ROUTE_PREFIX`
+in `gateway/.env` if needed.
 
 ## Notification
 
