@@ -121,7 +121,7 @@ services:
       - app-network
 
   user:
-    image: logtaha/vigo-user-service:6.3.1
+    image: logtaha/vigo-user-service:6.4.0
     platform: linux/amd64
     restart: unless-stopped
     ports:
