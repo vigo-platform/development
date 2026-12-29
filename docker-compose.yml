@@ -208,7 +208,7 @@ services:
       - app-network
 
   notification:
-    image: logtaha/vigo-notification-service:2.3.2
+    image: logtaha/vigo-notification-service:3.0.0
     platform: linux/amd64
     restart: unless-stopped
     ports:
