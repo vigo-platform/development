@@ -64,6 +64,7 @@ services:
             --config cleanup.policy=delete \
             --config retention.ms="$2"
         }
+        create notification.commands.v2 604800000
         create notification.commands 3600000
         create user.events 604800000
         create storage.events 604800000
